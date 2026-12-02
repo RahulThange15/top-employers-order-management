@@ -1,0 +1,314 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="standard:orders">
+        <div slot="actions">
+            <lightning-button
+                label="Refresh"
+                icon-name="utility:refresh"
+                onclick={handleRefresh}
+                disabled={disableRefresh}
+            ></lightning-button>
+            <template if:true={showSendButton}>
+                <lightning-button
+                    class="slds-var-m-left_x-small"
+                    variant="brand"
+                    label="Send Order"
+                    icon-name="utility:send"
+                    onclick={handleSendClick}
+                    disabled={disableSend}
+                ></lightning-button>
+            </template>
+        </div>
+
+        <div class="slds-var-p-horizontal_small card-body">
+            <template if:false={hasOrder}>
+                <div
+                    class="slds-notify slds-notify_alert slds-theme_warning"
+                    role="alert"
+                >
+                    <span class="slds-assistive-text">Warning</span>
+                    <p>
+                        No order selected. Open this page with an order id, for
+                        example ?c__orderId=&lt;Order Id&gt;.
+                    </p>
+                </div>
+            </template>
+
+            <template if:true={error}>
+                <div
+                    class="slds-notify slds-notify_alert slds-theme_error"
+                    role="alert"
+                >
+                    <span class="slds-assistive-text">Error</span>
+                    <p>{error}</p>
+                </div>
+            </template>
+
+            <template if:true={isLoading}>
+                <div class="slds-is-relative slds-var-p-around_large">
+                    <lightning-spinner
+                        alternative-text="Loading order"
+                        size="small"
+                    ></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:true={hasDetails}>
+                <div class="slds-grid slds-wrap slds-var-m-bottom_small">
+                    <div
+                        class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4"
+                    >
+                        <p class="slds-text-title">Order Number</p>
+                        <p>{details.orderNumber}</p>
+                    </div>
+                    <div
+                        class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4"
+                    >
+                        <p class="slds-text-title">Account</p>
+                        <p>{details.accountName}</p>
+                    </div>
+                    <div
+                        class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4"
+                    >
+                        <p class="slds-text-title">Type</p>
+                        <p>{details.orderType}</p>
+                    </div>
+                    <div
+                        class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4"
+                    >
+                        <p class="slds-text-title">Status</p>
+                        <lightning-badge
+                            label={details.status}
+                            class={statusBadgeClass}
+                        ></lightning-badge>
+                    </div>
+                </div>
+
+                <template if:true={isLocked}>
+                    <div
+                        class="slds-notify slds-notify_alert slds-theme_info slds-var-m-bottom_small"
+                        role="alert"
+                    >
+                        <span class="slds-assistive-text">Information</span>
+                        <lightning-icon
+                            icon-name="utility:lock"
+                            size="x-small"
+                            class="slds-var-m-right_x-small"
+                            alternative-text="Locked"
+                        ></lightning-icon>
+                        <p>{details.lockMessage}</p>
+                    </div>
+                </template>
+
+                <template if:true={hasItems}>
+                    <div
+                        class="table-container"
+                        role="table"
+                        aria-label="Order products"
+                    >
+                        <div class="grid-row grid-head order-grid" role="row">
+                            <div class="cell" role="columnheader">Name</div>
+                            <div class="cell num" role="columnheader">
+                                Unit Price
+                            </div>
+                            <div class="cell center" role="columnheader">
+                                Quantity
+                            </div>
+                            <div class="cell num" role="columnheader">
+                                Total Price
+                            </div>
+                            <div class="cell action-head" role="columnheader">
+                                Action
+                            </div>
+                        </div>
+                        <template for:each={rows} for:item="row">
+                            <div
+                                key={row.id}
+                                class="grid-row order-grid"
+                                role="row"
+                            >
+                                <div
+                                    class="cell name-cell"
+                                    role="rowheader"
+                                    title={row.name}
+                                >
+                                    {row.name}
+                                </div>
+                                <div class="cell num" role="cell">
+                                    <lightning-formatted-number
+                                        value={row.unitPrice}
+                                        format-style="currency"
+                                    ></lightning-formatted-number>
+                                </div>
+                                <div class="cell center" role="cell">
+                                    <span class="count">{row.quantity}</span>
+                                </div>
+                                <div class="cell num line-total" role="cell">
+                                    <lightning-formatted-number
+                                        value={row.totalPrice}
+                                        format-style="currency"
+                                    ></lightning-formatted-number>
+                                </div>
+                                <div class="cell action-cell" role="cell">
+                                    <template if:true={row.isBusy}>
+                                        <lightning-spinner
+                                            size="x-small"
+                                            alternative-text="Updating"
+                                        ></lightning-spinner>
+                                    </template>
+                                    <button
+                                        type="button"
+                                        class="act act-remove"
+                                        title="Decrease quantity by 1"
+                                        aria-label="Decrease quantity by 1"
+                                        data-action="decrease"
+                                        data-id={row.id}
+                                        disabled={row.decreaseDisabled}
+                                        onclick={handleDecrease}
+                                    >
+                                        <lightning-icon
+                                            icon-name="utility:dash"
+                                            size="xx-small"
+                                            alternative-text=""
+                                        ></lightning-icon>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="act act-add"
+                                        title="Increase quantity by 1"
+                                        aria-label="Increase quantity by 1"
+                                        data-action="increase"
+                                        data-id={row.id}
+                                        disabled={row.removeDisabled}
+                                        onclick={handleIncrease}
+                                    >
+                                        <lightning-icon
+                                            icon-name="utility:add"
+                                            size="xx-small"
+                                            alternative-text=""
+                                        ></lightning-icon>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="act act-delete"
+                                        title="Remove from order"
+                                        aria-label="Remove from order"
+                                        data-action="remove"
+                                        data-id={row.id}
+                                        disabled={row.removeDisabled}
+                                        onclick={handleRemove}
+                                    >
+                                        <lightning-icon
+                                            icon-name="utility:delete"
+                                            size="xx-small"
+                                            alternative-text=""
+                                        ></lightning-icon>
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <template if:false={hasItems}>
+                    <p
+                        class="slds-text-color_weak slds-var-p-vertical_small table-container"
+                    >
+                        No products on this order yet. Add products from the
+                        Available Products list.
+                    </p>
+                </template>
+
+                <div
+                    class="summary slds-var-m-top_medium slds-border_top slds-var-p-top_small"
+                >
+                    <h3
+                        class="slds-text-heading_small slds-var-m-bottom_x-small"
+                    >
+                        Subtotals by Product Family
+                    </h3>
+                    <template if:false={hasItems}>
+                        <p class="slds-text-color_weak">No subtotals yet.</p>
+                    </template>
+                    <ul>
+                        <template for:each={familySubtotals} for:item="entry">
+                            <li
+                                key={entry.family}
+                                class="slds-grid slds-grid_align-spread slds-var-p-vertical_xx-small"
+                            >
+                                <span>{entry.family}</span>
+                                <lightning-formatted-number
+                                    value={entry.subtotal}
+                                    format-style="currency"
+                                ></lightning-formatted-number>
+                            </li>
+                        </template>
+                    </ul>
+                    <div
+                        class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-var-m-top_small slds-var-p-around_small slds-theme_shade slds-text-heading_medium slds-border_top"
+                    >
+                        <strong>Order Total</strong>
+                        <strong>
+                            <lightning-formatted-number
+                                value={orderTotal}
+                                format-style="currency"
+                            ></lightning-formatted-number>
+                        </strong>
+                    </div>
+                </div>
+            </template>
+        </div>
+        <template if:true={showSendConfirmation}>
+            <section
+                role="alertdialog"
+                tabindex="-1"
+                aria-modal="true"
+                aria-labelledby="send-modal-title"
+                aria-describedby="send-modal-content"
+                class="slds-modal slds-fade-in-open slds-modal_prompt"
+                onkeydown={handleModalKeydown}
+            >
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header slds-theme_warning">
+                        <h2
+                            id="send-modal-title"
+                            class="slds-modal__title slds-hyphenate"
+                        >
+                            Send order to external API?
+                        </h2>
+                    </header>
+                    <div
+                        class="slds-modal__content slds-var-p-around_medium"
+                        id="send-modal-content"
+                    >
+                        <p>
+                            Order {details.orderNumber} with {itemCount} product
+                            line(s), total
+                            <lightning-formatted-number
+                                value={orderTotal}
+                                format-style="currency"
+                            ></lightning-formatted-number>
+                            , will be sent to the external API.
+                        </p>
+                        <p class="slds-var-m-top_small">
+                            Afterwards the order is <strong>locked</strong> and
+                            cannot be changed.
+                        </p>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button
+                            class="send-cancel"
+                            label="Cancel"
+                            onclick={handleSendCancel}
+                        ></lightning-button>
+                        <lightning-button
+                            class="slds-var-m-left_x-small"
+                            variant="brand"
+                            label="Send and lock order"
+                            onclick={handleSendConfirm}
+                        ></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </lightning-card>
+</template>
