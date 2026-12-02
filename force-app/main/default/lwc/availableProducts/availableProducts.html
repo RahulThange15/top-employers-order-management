@@ -1,0 +1,136 @@
+<template>
+    <lightning-card title="Available Products" icon-name="standard:product">
+        <div class="slds-var-p-horizontal_small card-body">
+            <template if:false={hasOrder}>
+                <div
+                    class="slds-notify slds-notify_alert slds-theme_warning slds-var-m-bottom_small"
+                    role="alert"
+                >
+                    <span class="slds-assistive-text">Warning</span>
+                    <p>
+                        No order selected. Open this page with an order id, for
+                        example ?c__orderId=&lt;Order Id&gt;.
+                    </p>
+                </div>
+            </template>
+            <template if:true={orderError}>
+                <div
+                    class="slds-notify slds-notify_alert slds-theme_error slds-var-m-bottom_small"
+                    role="alert"
+                >
+                    <span class="slds-assistive-text">Error</span>
+                    <p>{orderError}</p>
+                </div>
+            </template>
+            <template if:true={isLocked}>
+                <div
+                    class="slds-notify slds-notify_alert slds-theme_info slds-var-m-bottom_small"
+                    role="alert"
+                >
+                    <span class="slds-assistive-text">Information</span>
+                    <p>
+                        This order is locked. Products can no longer be added.
+                    </p>
+                </div>
+            </template>
+            <template if:true={error}>
+                <div
+                    class="slds-text-color_error slds-var-m-bottom_small"
+                    role="alert"
+                >
+                    Products could not be loaded: {error}
+                </div>
+            </template>
+            <template if:true={isEmpty}>
+                <p class="slds-text-color_weak">
+                    No products available. Products need an active entry in the
+                    standard pricebook.
+                </p>
+            </template>
+
+            <div
+                class="table-container"
+                role="table"
+                aria-label="Available products"
+                onscroll={handleScroll}
+            >
+                <div class="grid-row grid-head products-grid" role="row">
+                    <div class="cell" role="columnheader">Name</div>
+                    <div class="cell num" role="columnheader">List Price</div>
+                    <div class="cell center" role="columnheader">Quantity</div>
+                    <div class="cell action-head" role="columnheader">
+                        Action
+                    </div>
+                </div>
+                <template for:each={rows} for:item="row">
+                    <div key={row.product2Id} class={row.rowClass} role="row">
+                        <div
+                            class="cell name-cell"
+                            role="rowheader"
+                            title={row.name}
+                        >
+                            {row.name}
+                        </div>
+                        <div class="cell num" role="cell">
+                            <lightning-formatted-number
+                                value={row.listPrice}
+                                format-style="currency"
+                            ></lightning-formatted-number>
+                        </div>
+                        <div class="cell center" role="cell">
+                            <span class={row.countClass}>{row.quantity}</span>
+                        </div>
+                        <div class="cell action-cell" role="cell">
+                            <template if:true={row.isBusy}>
+                                <lightning-spinner
+                                    size="x-small"
+                                    alternative-text="Updating"
+                                ></lightning-spinner>
+                            </template>
+                            <button
+                                type="button"
+                                class="act act-remove"
+                                title="Take one off the order"
+                                aria-label="Take one off the order"
+                                data-action="decrease"
+                                data-id={row.product2Id}
+                                disabled={row.decreaseDisabled}
+                                onclick={handleDecrease}
+                            >
+                                <lightning-icon
+                                    icon-name="utility:dash"
+                                    size="xx-small"
+                                    alternative-text=""
+                                ></lightning-icon>
+                            </button>
+                            <button
+                                type="button"
+                                class="act act-add"
+                                title="Add to order"
+                                aria-label="Add to order"
+                                data-action="add"
+                                data-id={row.product2Id}
+                                disabled={row.addDisabled}
+                                onclick={handleAdd}
+                            >
+                                <lightning-icon
+                                    icon-name="utility:add"
+                                    size="xx-small"
+                                    alternative-text=""
+                                ></lightning-icon>
+                            </button>
+                        </div>
+                    </div>
+                </template>
+                <template if:true={isLoading}>
+                    <div class="slds-is-relative slds-var-p-around_large">
+                        <lightning-spinner
+                            alternative-text="Loading products"
+                            size="small"
+                        ></lightning-spinner>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </lightning-card>
+</template>
