@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sent_To_External_API__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description
+    >True once the order has been successfully sent as JSON to the external API. A sent order is locked: no products can be added or removed.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+    >Checked after the order was sent to the external API. Locks the order.</inlineHelpText>
+    <label>Sent To External API</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
