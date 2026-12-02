@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<LightningMessageChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+    >Notifies the available products and order products components that the products of an order changed or that the order was locked.</description>
+    <isExposed>false</isExposed>
+    <lightningMessageFields>
+        <description>Id of the order that changed.</description>
+        <fieldName>orderId</fieldName>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <description
+        >True when the order is locked and must not be changed.</description>
+        <fieldName>isLocked</fieldName>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <description
+        >Name of the component that published the message, used to ignore own messages.</description>
+        <fieldName>origin</fieldName>
+    </lightningMessageFields>
+    <masterLabel>OrderUpdated</masterLabel>
+</LightningMessageChannel>
