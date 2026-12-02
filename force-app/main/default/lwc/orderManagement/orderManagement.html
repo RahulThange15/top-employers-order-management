@@ -1,0 +1,15 @@
+<template>
+    <!-- 40 / 60 split on desktop (large), stacked on tablet / mobile. -->
+    <div class="slds-grid slds-wrap">
+        <div
+            class="slds-col slds-size_1-of-1 slds-large-size_2-of-5 slds-var-p-around_xx-small"
+        >
+            <c-available-products record-id={recordId}></c-available-products>
+        </div>
+        <div
+            class="slds-col slds-size_1-of-1 slds-large-size_3-of-5 slds-var-p-around_xx-small"
+        >
+            <c-order-products record-id={recordId}></c-order-products>
+        </div>
+    </div>
+</template>
