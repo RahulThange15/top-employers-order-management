@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Send_Order_To_API</name>
+    </customPermissions>
+    <description
+    >Allows sending an order as JSON to the external API (which locks the order). Assign in addition to Order Management User.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Order Management Sender</label>
+</PermissionSet>
