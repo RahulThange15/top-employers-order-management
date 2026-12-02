@@ -1,0 +1,175 @@
+/* Same height rules as the availableProducts component, so both cards are equally tall. */
+.card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.table-container {
+    position: relative;
+    height: 24rem;
+    overflow: auto;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.25rem;
+}
+
+.summary {
+    flex: 0 0 auto;
+}
+
+@media (min-width: 64em) {
+    .card-body {
+        height: calc(100vh - 21rem);
+        min-height: 28rem;
+    }
+
+    .table-container {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+    }
+}
+
+/* Grid "table": every column width is explicit, Name takes the remaining space. */
+.grid-row {
+    display: grid;
+    align-items: center;
+    column-gap: 0.25rem;
+    padding: 0 0.5rem;
+    border-bottom: 1px solid #e5e5e5;
+    background-color: #fff;
+}
+
+.grid-row:hover {
+    background-color: #f3f3f3;
+}
+
+.products-grid {
+    grid-template-columns: minmax(8rem, 1fr) 5.5rem 4.5rem 6rem;
+}
+
+.order-grid {
+    grid-template-columns: minmax(8rem, 1fr) 5.5rem 4.5rem 6.5rem 8.5rem;
+    min-width: 33rem;
+}
+
+.grid-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #f3f3f3;
+    color: #444;
+    font-weight: 700;
+}
+
+.grid-head:hover {
+    background-color: #f3f3f3;
+}
+
+.cell {
+    padding: 0.5rem 0.25rem;
+    min-width: 0;
+}
+
+.cell {
+    display: flex;
+    align-items: center;
+}
+
+.num {
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.center {
+    justify-content: center;
+    text-align: center;
+}
+
+.name-cell {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.count {
+    min-width: 2rem;
+    text-align: center;
+    font-weight: 700;
+}
+
+.line-total {
+    font-weight: 700;
+}
+
+/* Action buttons: soft tinted squares, solid on hover */
+.action-head {
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.action-cell {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.act-add {
+    background-color: #e6f4ea;
+    --slds-c-icon-color-foreground-default: #2e844a;
+    --sds-c-icon-color-foreground-default: #2e844a;
+}
+
+.act-add:hover:not(:disabled) {
+    background-color: #2e844a;
+    --slds-c-icon-color-foreground-default: #fff;
+    --sds-c-icon-color-foreground-default: #fff;
+}
+
+.act-remove {
+    background-color: #fdf5d6;
+    --slds-c-icon-color-foreground-default: #b8921a;
+    --sds-c-icon-color-foreground-default: #b8921a;
+}
+
+.act-remove:hover:not(:disabled) {
+    background-color: #d9a91c;
+    --slds-c-icon-color-foreground-default: #fff;
+    --sds-c-icon-color-foreground-default: #fff;
+}
+
+.act-delete {
+    background-color: #fde9e1;
+    --slds-c-icon-color-foreground-default: #d9480f;
+    --sds-c-icon-color-foreground-default: #d9480f;
+}
+
+.act-delete:hover:not(:disabled) {
+    background-color: #e8590c;
+    --slds-c-icon-color-foreground-default: #fff;
+    --sds-c-icon-color-foreground-default: #fff;
+}
+
+.act:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.act:focus-visible {
+    outline: 2px solid #0176d3;
+    outline-offset: 2px;
+}
