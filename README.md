@@ -102,7 +102,7 @@ npm run prettier:verify
 -   **Products paging** uses keyset pagination (product name + id) instead of `OFFSET`, which is capped at 2000 rows.
 -   **Component communication**: both components share the `OrderUpdated` Lightning Message Service channel. The server stays the source of truth: after a change the order component reloads and recalculates the totals.
 -   **Lock**: a custom checkbox on Order (not `Status = Activated`) so `orderStatus` in the JSON is unchanged.
--   **Not included** (out of scope): activation/fulfilment, other pricebooks, multi-currency, inline quantity editing, live push of changes to other users, search/sort in the product list, retry queue for failed sends.
+-   **Not included** (out of scope): activation/fulfilment, other pricebooks, multi-currency, inline quantity editing, live push of changes to other users, search/sort, retry queue for failed sends and more. See [docs/skipped-items.md](docs/skipped-items.md) for why each was skipped and how it could be implemented.
 
 ## Project layout
 
@@ -119,4 +119,5 @@ force-app/main/default
   permissionsets/     Order_Management_User, Order_Management_Sender
   objects/Order/fields/  Sent_To_External_API__c, Sent_At__c
 scripts/apex/             seed-data.apex (120 products + demo order), seed-bulk-data.apex (+880 products)
+docs/skipped-items.md      what was skipped, why and how to implement it
 ```
